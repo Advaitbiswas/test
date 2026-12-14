@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Siddharth ka kotha — Gym</title>
+<meta name="claude:search" content="Minimalist scrolling website for a gym called Siddharth ka kotha. Visitors read about programs, pick a membership plan, create an account or log in, and complete a demo checkout by card or UPI. A background shape morphs as you scroll.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--fg:#f2f1ed;--mut:#8a8a85;--line:#222221;--card:#141413;--acc:#ff4d1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0d0d;--fg:#f2f1ed;--mut:#8a8a85;--line:#262624;--card:#161615}}
+:root[data-theme="dark"]{--bg:#0d0d0d;--fg:#f2f1ed;--mut:#8a8a85;--line:#262624;--card:#161615}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#blob{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#blob path{fill:none;stroke:var(--acc);stroke-width:1.2}
+main,nav,footer{position:relative;z-index:1}
+nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top,0px)) 5vw 18px;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:20}
+.logo{font-weight:700;letter-spacing:-.02em;font-size:18px}
+.links{display:flex;gap:28px;align-items:center;font-size:14px}
+.links a{color:var(--fg);text-decoration:none;opacity:.7;transition:opacity .2s}.links a:hover{opacity:1}
+.btn{border:1px solid var(--fg);background:var(--fg);color:var(--bg);padding:11px 22px;border-radius:999px;font-size:14px;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-radius .35s,background .3s,color .3s;font-family:inherit}
+.btn:hover{transform:scale(1.05)}.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--fg)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.avatar{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%}
+section{min-height:100vh;padding:130px 5vw 90px;display:flex;flex-direction:column;justify-content:center}
+h1{font-size:clamp(48px,11vw,160px);line-height:.92;letter-spacing:-.05em;font-weight:500}
+h2{font-size:clamp(34px,6vw,84px);letter-spacing:-.04em;line-height:1;margin-bottom:40px}
+.sub{max-width:460px;color:var(--mut);font-size:18px;line-height:1.5;margin:28px 0 36px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.rv{opacity:0;transform:translateY(50px);filter:blur(8px);transition:all 1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none;filter:none}
+.word{display:inline-block;overflow:hidden;vertical-align:top}
+.word span{display:inline-block;transform:translateY(110%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.in .word span,.loaded .word span{transform:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:30px;margin-top:50px;border-top:1px solid var(--line);padding-top:30px}
+.stats b{font-size:clamp(38px,6vw,76px);letter-spacing:-.04em;display:block}
+.stats span{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:transparent;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:28px;padding:34px;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-radius .5s,border-color .3s;position:relative}
+.card:hover{transform:translateY(-8px);border-radius:44px 14px 44px 14px;border-color:var(--fg)}
+.card h3{font-size:26px;letter-spacing:-.03em;margin-bottom:10px}
+.card p,.card li{color:var(--mut);line-height:1.6;font-size:15px}
+.card ul{list-style:none;padding:0;margin:18px 0 26px}.card li::before{content:"— ";color:var(--acc)}
+.price{font-size:48px;letter-spacing:-.04em;font-weight:700;margin:6px 0}.price small{font-size:14px;color:var(--mut);font-weight:400}
+.card.pop{border-color:var(--acc)}
+.card.pop .btn{background:var(--acc);border-color:var(--acc);color:#fff}
+.marq{overflow:hidden;white-space:nowrap;border-block:1px solid var(--line);padding:22px 0;position:relative;z-index:1;background:transparent}
+.marq div{display:inline-block;animation:m 28s linear infinite;font-size:clamp(28px,5vw,60px);letter-spacing:-.03em;font-weight:700;color:transparent;-webkit-text-stroke:1px var(--mut)}
+@keyframes m{to{transform:translateX(-50%)}}
+footer{padding:60px 5vw 40px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;background:var(--bg);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .4s;padding:16px}
+.ov.on{opacity:1;pointer-events:auto}
+.modal{background:var(--card);width:min(440px,100%);border-radius:36px;padding:34px;transform:translateY(40px) scale(.94);transition:transform .6s cubic-bezier(.2,.8,.2,1),border-radius .6s;max-height:92vh;overflow:auto;border:1px solid var(--line)}
+.ov.on .modal{transform:none}
+.tabs{display:flex;background:var(--bg);border-radius:999px;padding:4px;margin-bottom:24px;position:relative}
+.tabs button{flex:1;border:0;background:none;color:var(--fg);padding:10px;border-radius:999px;cursor:pointer;font-size:14px;position:relative;z-index:1;font-family:inherit}
+.tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--card);border-radius:999px;transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.modal h3{font-size:28px;letter-spacing:-.03em;margin-bottom:6px}.modal .hint{color:var(--mut);font-size:14px;margin-bottom:20px;line-height:1.5}
+input{width:100%;padding:15px 18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);font-size:15px;margin-bottom:12px;font-family:inherit;outline:0;transition:border-color .2s,border-radius .3s}
+input:focus{border-color:var(--acc);border-radius:24px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:#e5391a;font-size:13px;min-height:18px;margin-bottom:8px}
+.full{width:100%;padding:15px}
+.x{position:absolute;right:18px;top:16px;border:0;background:none;color:var(--mut);font-size:26px;cursor:pointer}
+.mw{position:relative}
+.sum{display:flex;justify-content:space-between;padding:14px 18px;border:1px solid var(--line);border-radius:16px;margin-bottom:18px;font-size:15px}
+.ok{text-align:center;padding:10px 0}
+.ok svg{width:86px;height:86px;margin-bottom:14px}.ok circle{fill:none;stroke:var(--acc);stroke-width:4;stroke-dasharray:260;stroke-dashoffset:260;animation:d .8s .1s forwards}
+.ok path{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:d .5s .7s forwards}
+@keyframes d{to{stroke-dashoffset:0}}
+.hide{display:none}
+.spin{width:18px;height:18px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;display:inline-block;animation:r .7s linear infinite;vertical-align:-3px}
+@keyframes r{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:var(--fg);color:var(--bg);padding:13px 24px;border-radius:999px;font-size:14px;z-index:60;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.toast.on{transform:translate(-50%,0)}
+#pc{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(40% 40% at 30% 30%,rgba(255,77,28,.14),transparent 70%),radial-gradient(35% 35% at 75% 70%,rgba(120,140,255,.10),transparent 70%);animation:aur 18s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate(8%,6%) scale(1.15) rotate(8deg)}}
+.eyebrow{letter-spacing:.25em;font-size:12px;color:var(--mut);margin-bottom:28px}
+.scrub span{opacity:.18;transition:opacity .35s}.scrub span.on{opacity:1}
+.big{font-size:clamp(26px,4.2vw,56px);letter-spacing:-.03em;line-height:1.15;max-width:1000px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:40px}
+.steps b{color:var(--acc);font-size:14px;letter-spacing:.15em}.steps h3{font-size:24px;letter-spacing:-.03em;margin:12px 0 10px}.steps p{color:var(--mut);line-height:1.6;font-size:15px}
+details{border-top:1px solid var(--line);padding:22px 0}details:last-child{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-size:20px;letter-spacing:-.02em;list-style:none;display:flex;justify-content:space-between}summary::after{content:"+";transition:transform .4s}details[open] summary::after{transform:rotate(135deg)}details p{color:var(--mut);line-height:1.6;margin-top:12px;max-width:640px}
+#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.3;filter:grayscale(1) contrast(1.1);pointer-events:none}
+#dd{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.dp{position:absolute;will-change:transform}
+.dp svg{display:block;width:100%;fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.28}
+.fl{animation:fl 7s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(-22px) rotate(8deg)}}
+.sw{transform-origin:50% 8%;animation:sw 2.4s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.sp{transform-origin:50% 50%;animation:sp 14s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dr path,.dr circle{stroke-dasharray:400;stroke-dashoffset:400;animation:dr 3s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.ecg path{stroke:var(--acc);stroke-dasharray:300 300;animation:ecg 4s linear infinite}
+@keyframes ecg{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@media(max-width:700px){.links a{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}.word span{transform:none}}
+</style>
+</head>
+<body>
+<video id="bgv" autoplay muted loop playsinline preload="auto"><source src="gym.mp4" type="video/mp4"><source src="gym.webm" type="video/webm"></video>
+<div id="dd" aria-hidden="true">
+  <div class="dp" style="left:70%;top:48%;width:clamp(120px,16vw,230px)"><svg viewBox="0 0 120 110"><path d="M60 32V70M60 70L48 104M60 70L72 104"/><circle cx="60" cy="24" r="8"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -22;0 0" dur="3s" repeatCount="indefinite"/><path d="M14 28H106M22 18V38M30 22V34M98 18V38M90 22V34"/></g><path d="M30 28L40 40L60 36L80 40L90 28"><animate attributeName="d" dur="3s" repeatCount="indefinite" values="M30 28L40 40L60 36L80 40L90 28;M30 6L40 24L60 36L80 24L90 6;M30 28L40 40L60 36L80 40L90 28"/></path></svg></div>
+  <div class="dp" style="left:7%;top:60%;width:clamp(70px,9vw,120px)"><svg class="sw" viewBox="0 0 80 70"><path d="M25 22c0-16 30-16 30 0"/><circle cx="40" cy="44" r="20"/><path d="M30 40c4-5 16-5 20 0"/></svg></div>
+  <div class="dp" style="left:80%;top:10%;width:clamp(80px,10vw,140px)"><svg class="fl dr" viewBox="0 0 80 60"><path d="M10 30h60M10 18v24M20 12v36M60 12v36M70 18v24"/></svg></div>
+  <div class="dp" style="left:10%;top:12%;width:clamp(80px,11vw,150px)"><svg class="sp" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="8"/><path d="M50 16v18M50 66v18M16 50h18M66 50h18"/></svg></div>
+  <div class="dp" style="left:38%;top:80%;width:clamp(120px,15vw,210px)"><svg class="fl dr" viewBox="0 0 120 60"><path d="M5 30h110M25 8v44M35 14v32M95 8v44M85 14v32"/></svg></div>
+  <div class="dp" style="left:52%;top:26%;width:clamp(140px,20vw,280px)"><svg class="ecg" viewBox="0 0 300 60"><path d="M0 30H90l10-22 14 44 12-30 8 8H300"/></svg></div>
+</div>
+<canvas id="pc"></canvas>
+<svg id="blob" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d=""/><path d=""/><path d=""/><path d=""/></svg>
+
+<nav>
+  <div class="logo">Siddharth ka kotha</div>
+  <div class="links"><a href="#about">About</a><a href="#how">How it works</a><a href="#programs">Programs</a><a href="#plans">Membership</a><span id="navAuth"></span></div>
+</nav>
+
+<main>
+<section id="top" style="min-height:100vh">
+  <p class="eyebrow rv in">FOR THE SERIOUS · OPEN 24 HOURS · TRAIN QUIETLY</p>
+  <h1><span class="word"><span>Siddharth</span></span><br><span class="word"><span style="transition-delay:.15s">ka kotha.</span></span></h1>
+  <p class="sub rv in" style="transition-delay:.5s">A quiet, serious gym. Iron, air and no noise. Join the floor that builds you slowly and for good.</p>
+  <div class="row rv in" style="transition-delay:.7s">
+    <button class="btn acc" onclick="go('plans')">See membership</button>
+    <button class="btn ghost" onclick="openAuth('register')">Create account</button>
+  </div>
+</section>
+
+<div class="marq"><div>Strength &nbsp;·&nbsp; Mobility &nbsp;·&nbsp; Conditioning &nbsp;·&nbsp; Recovery &nbsp;·&nbsp; Strength &nbsp;·&nbsp; Mobility &nbsp;·&nbsp; Conditioning &nbsp;·&nbsp; Recovery &nbsp;·&nbsp;</div></div>
+
+<section id="about">
+  <h2 class="rv">Less noise.<br>More lifting.</h2>
+  <p class="sub rv">Open floor, honest equipment and coaches who say less and watch more. Everything here is built around one thing: showing up tomorrow.</p>
+  <div class="stats rv">
+    <div><b data-n="24">0</b><span>hours, every day</span></div>
+    <div><b data-n="60">0</b><span>stations</span></div>
+    <div><b data-n="12">0</b><span>coaches</span></div>
+    <div><b data-n="2400">0</b><span>members</span></div>
+  </div>
+</section>
+
+<section id="programs">
+  <h2 class="rv">Programs</h2>
+  <div class="grid">
+    <div class="card rv"><h3>Strength</h3><p>Barbell fundamentals with progressive plans you can actually follow. Squat, press, pull and hinge, coached one lift at a time until the movement is clean, then loaded a little more every week.</p></div>
+    <div class="card rv" style="transition-delay:.12s"><h3>Conditioning</h3><p>Short, hard sessions for lungs and legs. Sleds, rowers, bikes and carries, programmed in intervals so you leave tired but never wrecked, and can do it again in two days.</p></div>
+    <div class="card rv" style="transition-delay:.24s"><h3>Mobility</h3><p>Slow work that keeps the joints honest and the lifts clean. Hips, shoulders and spine opened up through guided flows, with quiet floor space and no mirrors to perform for.</p></div>
+  </div>
+</section>
+
+<section id="philosophy" style="min-height:auto">
+  <p class="eyebrow rv">PHILOSOPHY</p>
+  <p class="big scrub">We don't sell transformations in thirty days. We sell a place that is clean, quiet and open at the hour you need it. Come in, lift something heavy, leave a little stronger than you arrived. Do it again tomorrow. That is the entire method, and it works for anyone who keeps showing up.</p>
+</section>
+
+<section id="how" style="min-height:auto">
+  <h2 class="rv">How it works</h2>
+  <div class="steps">
+    <div class="rv"><b>01</b><h3>Create your account</h3><p>Sign up with your name, email and phone. It takes under a minute and gives you one place for your plan, payments and renewals.</p></div>
+    <div class="rv" style="transition-delay:.12s"><b>02</b><h3>Pick a membership</h3><p>Monthly if you want freedom, Quarterly if you want a coach in your corner, Annual if you are in it for the long haul.</p></div>
+    <div class="rv" style="transition-delay:.24s"><b>03</b><h3>Pay and walk in</h3><p>Pay by card or UPI. Your membership activates immediately, so you can come in the same day.</p></div>
+    <div class="rv" style="transition-delay:.36s"><b>04</b><h3>Show up</h3><p>Our coaches will set your first plan on day one. After that it is simple: come regularly and add weight slowly.</p></div>
+  </div>
+</section>
+
+<section id="plans">
+  <h2 class="rv">Membership</h2>
+  <div class="grid">
+    <div class="card rv"><h3>Monthly</h3><p>Flexible, no lock-in.</p><div class="price">₹1,500<small> /month</small></div><ul><li>Full floor access</li><li>Locker</li></ul><button class="btn full" onclick="choose('Monthly',1500)">Choose Monthly</button></div>
+    <div class="card pop rv" style="transition-delay:.12s"><h3>Quarterly</h3><p>Most popular.</p><div class="price">₹3,900<small> /3 months</small></div><ul><li>Everything in Monthly</li><li>2 coach sessions</li><li>Body check-in</li></ul><button class="btn full" onclick="choose('Quarterly',3900)">Choose Quarterly</button></div>
+    <div class="card rv" style="transition-delay:.24s"><h3>Annual</h3><p>Best value.</p><div class="price">₹12,000<small> /year</small></div><ul><li>Everything in Quarterly</li><li>Monthly coaching</li><li>Guest passes</li></ul><button class="btn full" onclick="choose('Annual',12000)">Choose Annual</button></div>
+  </div>
+</section>
+<section id="faq" style="min-height:auto">
+  <h2 class="rv">Questions</h2>
+  <div class="rv">
+    <details><summary>Is the gym really open 24 hours?</summary><p>Yes. Members have access at any hour, every day of the year. Coaches are on the floor during the day and early evening.</p></details>
+    <details><summary>I have never trained before. Is this for me?</summary><p>Absolutely. Most of our members started from zero. Your first sessions are coached, and the plan starts light on purpose.</p></details>
+    <details><summary>Can I pause or change my plan?</summary><p>Monthly members can stop at any time. Quarterly and Annual members can upgrade whenever they like, and can pause for travel or injury with a short note to the front desk.</p></details>
+    <details><summary>How does payment work?</summary><p>You can pay by card or UPI at checkout. Your account keeps track of the plan you chose.</p></details>
+  </div>
+</section>
+</main>
+
+<footer><span>© Siddharth ka kotha</span><span>Open 24 hours · Train quietly</span></footer>
+
+<!-- auth modal -->
+<div class="ov" id="authOv"><div class="modal mw">
+  <button class="x" onclick="closeAll()" aria-label="Close">×</button>
+  <div class="tabs"><i id="ti"></i><button onclick="tab('login')">Log in</button><button onclick="tab('register')">Sign up</button></div>
+  <div id="loginP">
+    <h3>Welcome back</h3><p class="hint">Log in to manage your membership.</p>
+    <input id="le" type="email" placeholder="Email" autocomplete="email">
+    <input id="lp" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="lerr"></div>
+    <button class="btn acc full" onclick="doLogin()">Log in</button>
+  </div>
+  <div id="regP" class="hide">
+    <h3>Join the kotha</h3><p class="hint">Create your account in a few seconds.</p>
+    <input id="rn" placeholder="Full name" autocomplete="name">
+    <input id="re" type="email" placeholder="Email" autocomplete="email">
+    <input id="rph" type="tel" placeholder="Phone" autocomplete="tel">
+    <input id="rp" type="password" placeholder="Password (min 6 characters)" autocomplete="new-password">
+    <div class="err" id="rerr"></div>
+    <button class="btn acc full" onclick="doReg()">Create account</button>
+  </div>
+</div></div>
+
+<!-- pay modal -->
+<div class="ov" id="payOv"><div class="modal mw">
+  <button class="x" onclick="closeAll()" aria-label="Close">×</button>
+  <div id="payF">
+    <h3>Checkout</h3><p class="hint">Demo checkout. No real money is charged and no card data leaves this page.</p>
+    <div class="sum"><span id="sPlan"></span><b id="sAmt"></b></div>
+    <div class="tabs"><i id="pi"></i><button onclick="pm('card')">Card</button><button onclick="pm('upi')">UPI</button></div>
+    <div id="cardP">
+      <input id="cn" inputmode="numeric" placeholder="Card number" maxlength="19">
+      <div class="two"><input id="cx" placeholder="MM/YY" maxlength="5"><input id="cc" placeholder="CVV" maxlength="3" inputmode="numeric"></div>
+    </div>
+    <div id="upiP" class="hide"><input id="uid" placeholder="yourname@upi"></div>
+    <div class="err" id="perr"></div>
+    <button class="btn acc full" id="payBtn" onclick="pay()">Pay</button>
+  </div>
+  <div id="payOk" class="ok hide">
+    <svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="41"/><path d="M27 47l12 12 25-27"/></svg>
+    <h3>You're in.</h3><p class="hint" id="okTxt"></p>
+    <button class="btn full" onclick="closeAll()">Done</button>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let user=null,pending=null;
+const S={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const mem={users:{},session:null};
+const getUsers=()=>S.get('skk_users')||mem.users, saveUsers=u=>{mem.users=u;S.set('skk_users',u)};
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
+function go(id){$(id).scrollIntoView({behavior:'smooth'})}
+
+/* nav morph: button <-> avatar */
+function renderNav(){
+  const n=$('navAuth');
+  if(user){n.innerHTML='<button class="btn avatar" title="Log out" onclick="logout()">'+user.name[0].toUpperCase()+'</button>'}
+  else n.innerHTML='<button class="btn" onclick="openAuth(\'login\')">Log in</button>';
+}
+function logout(){user=null;mem.session=null;S.set('skk_session',null);renderNav();toast('Logged out')}
+
+/* modals */
+function openAuth(t){tab(t);$('authOv').classList.add('on')}
+function closeAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('mousedown',e=>{if(e.target===o)closeAll()}));
+function tab(t){const l=t==='login';$('loginP').classList.toggle('hide',!l);$('regP').classList.toggle('hide',l);$('ti').style.transform=l?'none':'translateX(100%)';$('lerr').textContent=$('rerr').textContent=''}
+function pm(m){const c=m==='card';$('cardP').classList.toggle('hide',!c);$('upiP').classList.toggle('hide',c);$('pi').style.transform=c?'none':'translateX(100%)';$('perr').textContent=''}
+
+async function doReg(){
+  const n=$('rn').value.trim(),e=$('re').value.trim().toLowerCase(),ph=$('rph').value.trim(),p=$('rp').value;
+  if(n.length<2)return $('rerr').textContent='Enter your name.';
+  if(!/^\S+@\S+\.\S+$/.test(e))return $('rerr').textContent='Enter a valid email.';
+  if(ph.replace(/\D/g,'').length<10)return $('rerr').textContent='Enter a valid phone number.';
+  if(p.length<6)return $('rerr').textContent='Password needs 6+ characters.';
+  const u=getUsers();if(u[e])return $('rerr').textContent='Account already exists. Log in instead.';
+  u[e]={name:n,email:e,phone:ph,pw:await hash(p),plan:null};saveUsers(u);
+  afterAuth(u[e]);toast('Account created');
+}
+async function doLogin(){
+  const e=$('le').value.trim().toLowerCase(),u=getUsers()[e];
+  if(!u||u.pw!==await hash($('lp').value))return $('lerr').textContent='Wrong email or password.';
+  afterAuth(u);toast('Welcome back, '+u.name.split(' ')[0]);
+}
+function afterAuth(u){user=u;S.set('skk_session',u.email);renderNav();closeAll();if(pending){setTimeout(()=>showPay(),350)}}
+
+/* membership + payment */
+function choose(plan,amt){pending={plan,amt};if(!user){openAuth('register');return}showPay()}
+function showPay(){
+  $('sPlan').textContent=pending.plan+' membership';$('sAmt').textContent='₹'+pending.amt.toLocaleString('en-IN');
+  $('payBtn').textContent='Pay ₹'+pending.amt.toLocaleString('en-IN');
+  $('payF').classList.remove('hide');$('payOk').classList.add('hide');pm('card');$('payOv').classList.add('on');
+}
+$('cn').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim());
+$('cx').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v});
+function pay(){
+  const card=!$('cardP').classList.contains('hide');
+  if(card){if($('cn').value.replace(/\s/g,'').length<16)return $('perr').textContent='Enter a 16-digit card number.';
+    if(!/^(0[1-9]|1[0-2])\/\d\d$/.test($('cx').value))return $('perr').textContent='Expiry should be MM/YY.';
+    if($('cc').value.length<3)return $('perr').textContent='Enter the 3-digit CVV.'}
+  else if(!/^[\w.\-]+@[\w]+$/.test($('uid').value.trim()))return $('perr').textContent='Enter a valid UPI ID.';
+  $('perr').textContent='';$('payBtn').innerHTML='<span class="spin"></span>';
+  setTimeout(()=>{
+    const u=getUsers();user.plan=pending.plan;user.paid=new Date().toISOString();u[user.email]=user;saveUsers(u);
+    $('okTxt').textContent=pending.plan+' membership is active for '+user.name.split(' ')[0]+'. See you on the floor.';
+    $('payF').classList.add('hide');$('payOk').classList.remove('hide');pending=null;
+  },1600);
+}
+
+/* reveal + counters + hero words */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');
+  e.target.querySelectorAll('[data-n]').forEach(c=>{const t=+c.dataset.n,s=performance.now();(function f(n){const p=Math.min(1,(n-s)/1600);c.textContent=Math.round(t*(1-Math.pow(1-p,4))).toLocaleString('en-IN');if(p<1)requestAnimationFrame(f)})(s)});
+  io.unobserve(e.target)}}),{threshold:.2});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+requestAnimationFrame(()=>document.body.classList.add('loaded'));
+
+/* scroll-morphing blob: circle -> squircle, drifts and rotates */
+const bps=[...document.querySelectorAll('#blob path')],N=72;let sp=0,tsp=0;
+addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;tsp=m>0?scrollY/m:0},{passive:true});
+function frame(t){
+  sp+=(tsp-sp)*.07;t/=1000;
+  const n=2+sp*5, cx=500+Math.sin(sp*6.28)*230, cy=500+Math.cos(sp*9)*120-(sp*80), R0=190+Math.sin(sp*Math.PI)*140, rot0=sp*Math.PI*1.5;
+  bps.forEach((bp,k)=>{const R=R0*(1-k*.18),rot=rot0+k*.35;let d='';
+  for(let i=0;i<N;i++){
+    const a=i/N*Math.PI*2, c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
+    let r=R*Math.pow(Math.pow(c,n)+Math.pow(s,n),-1/n);
+    r*=1+.05*Math.sin(a*3+t*1.2)+.03*Math.sin(a*5-t*.9);
+    const x=cx+Math.cos(a+rot)*r, y=cy+Math.sin(a+rot)*r;
+    d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+  }
+  bp.setAttribute('d',d+'Z');bp.style.opacity=((.55-sp*.2)*(1-k*.18)).toFixed(2);});
+  drawParticles(t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* drifting particles + connecting lines */
+const pc=$('pc'),px=pc.getContext('2d');let W,H,P=[];
+function rs(){W=pc.width=innerWidth;H=pc.height=innerHeight;P=Array.from({length:Math.min(80,Math.floor(W/16))},()=>({x:Math.random()*W,y:Math.random()*H,v:.15+Math.random()*.4,r:.6+Math.random()*1.4}))}
+addEventListener('resize',rs);rs();
+function drawParticles(t){px.clearRect(0,0,W,H);px.fillStyle='rgba(255,255,255,.5)';px.strokeStyle='rgba(255,255,255,.07)';
+ for(const p of P){p.y-=p.v+sp*.6;p.x+=Math.sin(t+p.y*.01)*.15;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}px.beginPath();px.arc(p.x,p.y,p.r,0,6.283);px.fill()}
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y;if(dx*dx+dy*dy<9000){px.beginPath();px.moveTo(P[i].x,P[i].y);px.lineTo(P[j].x,P[j].y);px.stroke()}}}
+
+/* word-by-word text reveal on scroll */
+document.querySelectorAll('.scrub').forEach(el=>{el.innerHTML=el.textContent.split(' ').map(w=>'<span>'+w+'</span>').join(' ')});
+function scrub(){document.querySelectorAll('.scrub').forEach(el=>{const r=el.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.3))),ch=el.children,n=ch.length;for(let i=0;i<n;i++)ch[i].classList.toggle('on',i/n<p)})}
+addEventListener('scroll',scrub,{passive:true});scrub();
+
+/* doodle parallax + video fallback */
+const dps=[...document.querySelectorAll('.dp')];
+function par(){const y=scrollY;dps.forEach((e,i)=>{e.style.transform='translate('+(Math.sin(y*.0015+i*1.7)*45).toFixed(1)+'px,'+(Math.cos(y*.001+i)*60).toFixed(1)+'px) rotate('+(Math.sin(y*.001+i)*10).toFixed(1)+'deg)'})}
+addEventListener('scroll',par,{passive:true});par();
+const vs=document.querySelectorAll('#bgv source');vs[vs.length-1].addEventListener('error',()=>{const v=$('bgv');if(v)v.remove()});
+
+/* restore session */
+(function(){const e=S.get('skk_session');if(e){const u=getUsers()[e];if(u)user=u}renderNav()})();
+</script>
+</body>
+</html>
